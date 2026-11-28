@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs iron-proxy (the egress gateway), crane, hadolint, actionlint, shfmt, kubectl, helm, kustomize, kubeconform and flux-schema, checksum-verified (see download-lib.sh).
+# Installs iron-proxy (the egress gateway), crane, hadolint, actionlint, shfmt, kubectl, helm, kustomize, kubeconform, flux and flux-schema, checksum-verified (see download-lib.sh).
 set -euo pipefail
 
 BIN_DIR="/usr/bin"
@@ -110,3 +110,14 @@ download_if_missing "$FLUX_SCHEMA_TGZ" "${base}/flux-schema_${ver}_linux_amd64.t
 fetch "$work/flux-schema.sum" "${base}/flux-schema_${ver}_checksums.txt"
 verify "$FLUX_SCHEMA_TGZ" "flux-schema_${ver}_linux_amd64.tar.gz" "$work/flux-schema.sum"
 tar -xzf "$FLUX_SCHEMA_TGZ" -C "$BIN_DIR" flux-schema
+
+log "Installing flux"
+# The Flux CLI, mainly for "flux envsubst" in the talos-gitops render scripts. Same version as the homeserver image.
+FLUX_VERSION=v2.10.1 # renovate: datasource=github-releases depName=fluxcd/flux2
+ver="${FLUX_VERSION#v}"
+FLUX_TGZ="$(tmp_name flux "$FLUX_VERSION" tar.gz)"
+base="https://github.com/fluxcd/flux2/releases/download/${FLUX_VERSION}"
+download_if_missing "$FLUX_TGZ" "${base}/flux_${ver}_linux_amd64.tar.gz"
+fetch "$work/flux.sum" "${base}/flux_${ver}_checksums.txt"
+verify "$FLUX_TGZ" "flux_${ver}_linux_amd64.tar.gz" "$work/flux.sum"
+tar -xzf "$FLUX_TGZ" -C "$BIN_DIR" flux
