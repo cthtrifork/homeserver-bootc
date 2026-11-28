@@ -54,9 +54,11 @@ RUN echo "claude-podman:100000:65536" >> /etc/subuid && echo "claude-podman:1000
 RUN echo "claude-rc-personal-podman:165536:65536" >> /etc/subuid && echo "claude-rc-personal-podman:165536:65536" >> /etc/subgid
 RUN chgrp 1210 /usr/bin/podman && chmod 0750 /usr/bin/podman
 
-# crane, hadolint, actionlint, shfmt, kubectl, helm, kustomize, kubeconform, flux-schema (not packaged in Fedora 45): pinned release binaries, checksum-verified. Versions live in
-# build_files/claude-vm-utilities.sh (Renovate `# renovate:` comments); downloads are kept in the CI runner cache.
+# iron-proxy (pinned release binary, checksum-verified) and, installed with mise from build_files/claude-vm/mise.toml (Renovate's
+# mise manager bumps it): crane, hadolint, actionlint, shfmt, kubectl, helm, kustomize, kubeconform, flux-schema (not packaged in
+# Fedora 45). Only the binaries land in /usr/bin, not mise. The downloads are kept in the CI runner cache (/runner/cache).
 RUN --mount=type=bind,from=ctx_build,src=/,dst=/ctx \
+    --mount=type=secret,id=github_api_token \
     /ctx/build_files/claude-vm-utilities.sh
 
 # Installed after the pinned binaries above: Claude Code is bumped most often, so this keeps their layers cached.

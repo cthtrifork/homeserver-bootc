@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs iron-proxy (the egress gateway), crane, hadolint, actionlint, shfmt, kubectl, helm, kustomize, kubeconform and flux-schema, checksum-verified (see download-lib.sh).
+# Installs iron-proxy (the egress gateway, checksum-verified, see download-lib.sh) and, with mise, the dev tools in claude-vm/mise.toml.
 set -euo pipefail
 
 BIN_DIR="/usr/bin"
@@ -23,90 +23,30 @@ mkdir -p "$work/iron-proxy" /usr/libexec/claude-vm
 tar -xzf "$IRON_PROXY_TGZ" -C "$work/iron-proxy" iron-proxy
 install -o root -g root -m 0755 "$work/iron-proxy/iron-proxy" /usr/libexec/claude-vm/egress-proxy
 
-log "Installing crane"
-CRANE_VERSION=v0.22.1 # renovate: datasource=github-releases depName=google/go-containerregistry
-CRANE_TGZ="$(tmp_name crane "$CRANE_VERSION" tar.gz)"
-base="https://github.com/google/go-containerregistry/releases/download/${CRANE_VERSION}"
-download_if_missing "$CRANE_TGZ" "${base}/go-containerregistry_Linux_x86_64.tar.gz"
-fetch "$work/crane.sum" "${base}/checksums.txt"
-verify "$CRANE_TGZ" go-containerregistry_Linux_x86_64.tar.gz "$work/crane.sum"
-tar -xzf "$CRANE_TGZ" -C "$BIN_DIR" crane
+log "Installing mise"
+# Installs the dev tools pinned in claude-vm/mise.toml. The binary itself is checksum-verified here; mise verifies the tools.
+MISE_VERSION=v2026.11.14 # renovate: datasource=github-releases depName=jdx/mise
+MISE_BIN="$(tmp_name mise "$MISE_VERSION" bin)"
+base="https://github.com/jdx/mise/releases/download/${MISE_VERSION}"
+download_if_missing "$MISE_BIN" "${base}/mise-${MISE_VERSION}-linux-x64"
+fetch "$work/mise.sum" "${base}/SHASUMS256.txt"
+verify "$MISE_BIN" "./mise-${MISE_VERSION}-linux-x64" "$work/mise.sum"
+install -m 0755 "$MISE_BIN" "$work/mise"
 
-log "Installing hadolint"
-HADOLINT_VERSION=v2.15.1 # renovate: datasource=github-releases depName=hadolint/hadolint
-HADOLINT_BIN="$(tmp_name hadolint "$HADOLINT_VERSION" bin)"
-base="https://github.com/hadolint/hadolint/releases/download/${HADOLINT_VERSION}"
-download_if_missing "$HADOLINT_BIN" "${base}/hadolint-linux-x86_64"
-fetch "$work/hadolint.sum" "${base}/checksums.sha256"
-verify "$HADOLINT_BIN" hadolint-linux-x86_64 "$work/hadolint.sum"
-install -o root -g root -m 0755 "$HADOLINT_BIN" "$BIN_DIR/hadolint"
-
-log "Installing actionlint"
-ACTIONLINT_VERSION=v1.7.12 # renovate: datasource=github-releases depName=rhysd/actionlint
-ver="${ACTIONLINT_VERSION#v}"
-ACTIONLINT_TGZ="$(tmp_name actionlint "$ACTIONLINT_VERSION" tar.gz)"
-base="https://github.com/rhysd/actionlint/releases/download/${ACTIONLINT_VERSION}"
-download_if_missing "$ACTIONLINT_TGZ" "${base}/actionlint_${ver}_linux_amd64.tar.gz"
-fetch "$work/actionlint.sum" "${base}/actionlint_${ver}_checksums.txt"
-verify "$ACTIONLINT_TGZ" "actionlint_${ver}_linux_amd64.tar.gz" "$work/actionlint.sum"
-tar -xzf "$ACTIONLINT_TGZ" -C "$BIN_DIR" actionlint
-
-log "Installing shfmt"
-# The release has no checksum file: pin the sha256 GitHub reports for the asset, and update it with the version.
-SHFMT_VERSION=v3.14.1 # renovate: datasource=github-releases depName=mvdan/sh
-SHFMT_SHA256=76e77641faa025814b77f153b29796b8e6fa2fca03e0c76a691608b86c7ea7bf
-SHFMT_BIN="$(tmp_name shfmt "$SHFMT_VERSION" bin)"
-download_if_missing "$SHFMT_BIN" "https://github.com/mvdan/sh/releases/download/${SHFMT_VERSION}/shfmt_${SHFMT_VERSION}_linux_amd64"
-echo "${SHFMT_SHA256}  shfmt" >"$work/shfmt.sum"
-verify "$SHFMT_BIN" shfmt "$work/shfmt.sum"
-install -o root -g root -m 0755 "$SHFMT_BIN" "$BIN_DIR/shfmt"
-
-log "Installing kubectl"
-# Keep within one minor version of the cluster. dl.k8s.io publishes a bare sha256 file (no file name in it).
-KUBECTL_VERSION=v1.37.3 # renovate: datasource=github-releases depName=kubernetes/kubernetes
-KUBECTL_BIN="$(tmp_name kubectl "$KUBECTL_VERSION" bin)"
-base="https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64"
-download_if_missing "$KUBECTL_BIN" "${base}/kubectl"
-fetch "$work/kubectl.sha256" "${base}/kubectl.sha256"
-echo "$(cat "$work/kubectl.sha256")  kubectl" >"$work/kubectl.sum"
-verify "$KUBECTL_BIN" kubectl "$work/kubectl.sum"
-install -o root -g root -m 0755 "$KUBECTL_BIN" "$BIN_DIR/kubectl"
-
-log "Installing helm"
-HELM_VERSION=v4.3.2 # renovate: datasource=github-releases depName=helm/helm
-HELM_TGZ="$(tmp_name helm "$HELM_VERSION" tar.gz)"
-helm_tarball="helm-${HELM_VERSION}-linux-amd64.tar.gz"
-download_if_missing "$HELM_TGZ" "https://get.helm.sh/${helm_tarball}"
-fetch "$work/helm.sum" "https://get.helm.sh/${helm_tarball}.sha256sum"
-verify "$HELM_TGZ" "$helm_tarball" "$work/helm.sum"
-tar -xzf "$HELM_TGZ" -C "$BIN_DIR" --strip-components=1 linux-amd64/helm
-
-log "Installing kustomize"
-# The release tag contains a slash (kustomize/v...), so it is URL-encoded in the download path.
-KUSTOMIZE_VERSION=5.8.3 # renovate: datasource=github-releases depName=kubernetes-sigs/kustomize extractVersion=^kustomize/v(?<version>.+)$
-KUSTOMIZE_TGZ="$(tmp_name kustomize "$KUSTOMIZE_VERSION" tar.gz)"
-base="https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv${KUSTOMIZE_VERSION}"
-download_if_missing "$KUSTOMIZE_TGZ" "${base}/kustomize_v${KUSTOMIZE_VERSION}_linux_amd64.tar.gz"
-fetch "$work/kustomize.sum" "${base}/checksums.txt"
-verify "$KUSTOMIZE_TGZ" "kustomize_v${KUSTOMIZE_VERSION}_linux_amd64.tar.gz" "$work/kustomize.sum"
-tar -xzf "$KUSTOMIZE_TGZ" -C "$BIN_DIR" kustomize
-
-log "Installing kubeconform"
-KUBECONFORM_VERSION=v0.8.0 # renovate: datasource=github-releases depName=yannh/kubeconform
-KUBECONFORM_TGZ="$(tmp_name kubeconform "$KUBECONFORM_VERSION" tar.gz)"
-base="https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}"
-download_if_missing "$KUBECONFORM_TGZ" "${base}/kubeconform-linux-amd64.tar.gz"
-fetch "$work/kubeconform.sum" "${base}/CHECKSUMS"
-verify "$KUBECONFORM_TGZ" kubeconform-linux-amd64.tar.gz "$work/kubeconform.sum"
-tar -xzf "$KUBECONFORM_TGZ" -C "$BIN_DIR" kubeconform
-
-log "Installing flux-schema"
-# Validates Kubernetes and Flux manifests against the built-in schema catalog, so it works without cluster access or network.
-FLUX_SCHEMA_VERSION=v0.18.0 # renovate: datasource=github-releases depName=fluxcd/flux-schema
-ver="${FLUX_SCHEMA_VERSION#v}"
-FLUX_SCHEMA_TGZ="$(tmp_name flux-schema "$FLUX_SCHEMA_VERSION" tar.gz)"
-base="https://github.com/fluxcd/flux-schema/releases/download/${FLUX_SCHEMA_VERSION}"
-download_if_missing "$FLUX_SCHEMA_TGZ" "${base}/flux-schema_${ver}_linux_amd64.tar.gz"
-fetch "$work/flux-schema.sum" "${base}/flux-schema_${ver}_checksums.txt"
-verify "$FLUX_SCHEMA_TGZ" "flux-schema_${ver}_linux_amd64.tar.gz" "$work/flux-schema.sum"
-tar -xzf "$FLUX_SCHEMA_TGZ" -C "$BIN_DIR" flux-schema
+log "Installing crane, hadolint, actionlint, shfmt, kubectl, helm, kustomize, kubeconform and flux-schema with mise"
+# Tools go to a throwaway data dir and only the binaries are copied into /usr/bin, so the image carries no mise and the
+# files get the usual /usr/bin SELinux label. The download cache lives in the CI runner cache (CACHE_DIR), like the
+# release binaries above.
+export MISE_DATA_DIR="$work/mise-data" MISE_CACHE_DIR="$CACHE_DIR/mise" MISE_YES=1
+# mise looks releases up through the GitHub API: use the workflow's token (build secret, read-only on public releases) when it is
+# mounted, as github-release-url.sh does, so shared runner IPs do not hit the unauthenticated rate limit.
+if [[ -s /run/secrets/github_api_token ]]; then
+    GITHUB_TOKEN="$(cat /run/secrets/github_api_token)"
+    export GITHUB_TOKEN
+fi
+MISE_GLOBAL_CONFIG_FILE="$(dirname "${BASH_SOURCE[0]}")/claude-vm/mise.toml"
+export MISE_GLOBAL_CONFIG_FILE
+"$work/mise" install
+for tool in crane hadolint actionlint shfmt kubectl helm kustomize kubeconform flux-schema; do
+    install -o root -g root -m 0755 "$("$work/mise" which "$tool")" "$BIN_DIR/$tool"
+done

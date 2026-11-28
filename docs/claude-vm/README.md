@@ -145,8 +145,9 @@ flowchart LR
   cluster never sends a command; at most one upgrade per hour. Nothing is seeded: until the DNS record exists the poll only logs that the page is
   unreachable. Access control is a per-VM token, read from the virtiofs share `upgrade-token` (`run-vmupgrade.mount`); without it the service is skipped. Check with
   `journalctl -u claude-vm-upgrade-poll`. The homeserver image ships the same script (`usr/libexec/vm-upgrade-poll`); keep the two identical.
-- **Versions:** Claude Code and Playwright are pinned by `ARG ... # renovate:` lines in the containerfile, crane, hadolint,
-  actionlint, shfmt, kubectl, helm, kustomize, kubeconform and flux-schema in `build_files/claude-vm-utilities.sh`. The rest is Fedora packages.
+- **Versions:** Claude Code and Playwright are pinned by `ARG ... # renovate:` lines in the containerfile, iron-proxy in
+  `build_files/claude-vm-utilities.sh`, and crane, hadolint, actionlint, shfmt, kubectl, helm, kustomize, kubeconform and flux-schema in
+  `build_files/claude-vm/mise.toml` (installed with mise at build time, Renovate's mise manager bumps them). The rest is Fedora packages.
 
 ## First-boot setup (once per VM, per agent user)
 

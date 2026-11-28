@@ -1,0 +1,14 @@
+# CLI tools baked into the claude-vm image (not packaged in Fedora 45), installed at build time by
+# build_files/claude-vm-utilities.sh. mise verifies each download against the checksums or signatures its registry lists.
+# Renovate's mise manager keeps the versions current. kubectl: keep within one minor version of the cluster.
+[tools]
+"aqua:google/go-containerregistry" = "0.22.1" # crane
+hadolint = "2.15.1"
+actionlint = "1.7.12"
+shfmt = "3.14.1"
+kubectl = "1.37.3"
+helm = "4.3.2"
+kustomize = "5.8.3"
+kubeconform = "0.8.0"
+# validates Kubernetes and Flux manifests against its built-in schema catalog, so it works without cluster access or network
+"github:fluxcd/flux-schema" = "0.18.0"
