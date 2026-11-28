@@ -253,6 +253,7 @@ accounts by tmpfiles.d (so they follow the image on upgrade).
 |---|---|
 | `urlshare` | Read a page the egress allowlist does not cover: ask `urlshare.portableinfo.cloud` (the approval service in the talos-gitops `claude-system` namespace), the owner approves the exact URL, the pod fetches it once. Same skill as the claude-runner pod; the VM reaches it through the gateway like any other allowlisted host (`portableinfo.cloud`) |
 | `diagrams` | Show the user a diagram or screenshots: SVG or HTML rendered to a PNG with the image's headless Chromium and shared as an absolute path under `~/workspace/shots/`, Playwright captures of a page at phone width, or Mermaid for a README |
+| `flux-schema` | Validate Kubernetes manifests and kustomize directories with `flux-schema validate` before committing; its catalogs come from `raw.githubusercontent.com` and `schemas.fluxoperator.dev`, both on the allowlist |
 
 ## Security model
 

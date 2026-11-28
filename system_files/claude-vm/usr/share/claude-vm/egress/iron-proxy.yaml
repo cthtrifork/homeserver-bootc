@@ -38,6 +38,7 @@ transforms:
         - "*.fedoraproject.org"
         - "*.files.pythonhosted.org"
         - "*.fluxcd.io"
+        - "*.fluxoperator.dev"
         - "*.frame.claudeusercontent.com"
         - "*.frame.staging.claudeusercontent.com"
         - "*.gcr.io"
