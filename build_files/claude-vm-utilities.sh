@@ -37,6 +37,9 @@ log "Installing crane, hadolint, actionlint, shfmt, kubectl, helm, kustomize, ku
 # Tools go to a throwaway data dir and only the binaries are copied into /usr/bin, so the image carries no mise and the
 # files get the usual /usr/bin SELinux label. The download cache lives in the CI runner cache (CACHE_DIR), like the
 # release binaries above.
+# /root is a dangling symlink while the image builds, so mise's config and state dirs cannot live under ~: keep them in the work dir.
+mkdir -p "$work/home"
+export HOME="$work/home" XDG_CONFIG_HOME="$work/home/.config" XDG_STATE_HOME="$work/home/.local/state"
 export MISE_DATA_DIR="$work/mise-data" MISE_CACHE_DIR="$CACHE_DIR/mise" MISE_YES=1
 # mise looks releases up through the GitHub API: use the workflow's token (build secret, read-only on public releases) when it is
 # mounted, as github-release-url.sh does, so shared runner IPs do not hit the unauthenticated rate limit.
