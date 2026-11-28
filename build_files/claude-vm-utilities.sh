@@ -33,7 +33,7 @@ fetch "$work/mise.sum" "${base}/SHASUMS256.txt"
 verify "$MISE_BIN" "./mise-${MISE_VERSION}-linux-x64" "$work/mise.sum"
 install -m 0755 "$MISE_BIN" "$work/mise"
 
-log "Installing crane, hadolint, actionlint, shfmt, kubectl, helm, kustomize, kubeconform and flux-schema with mise"
+log "Installing crane, hadolint, actionlint, shfmt, kubectl, helm, kustomize, kubeconform, flux and flux-schema with mise"
 # Tools go to a throwaway data dir and only the binaries are copied into /usr/bin, so the image carries no mise and the
 # files get the usual /usr/bin SELinux label. The download cache lives in the CI runner cache (CACHE_DIR), like the
 # release binaries above.
@@ -47,6 +47,6 @@ fi
 MISE_GLOBAL_CONFIG_FILE="$(dirname "${BASH_SOURCE[0]}")/claude-vm/mise.toml"
 export MISE_GLOBAL_CONFIG_FILE
 "$work/mise" install
-for tool in crane hadolint actionlint shfmt kubectl helm kustomize kubeconform flux-schema; do
+for tool in crane hadolint actionlint shfmt kubectl helm kustomize kubeconform flux flux-schema; do
     install -o root -g root -m 0755 "$("$work/mise" which "$tool")" "$BIN_DIR/$tool"
 done
