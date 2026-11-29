@@ -55,7 +55,7 @@ jobs:
           permission-vulnerability-alerts: read # GitHub's security alerts
 
       - name: Renovate (dry run)
-        uses: renovatebot/github-action@7b402fe76b7bc4273576663a09be2f0f85266e2f # v47.0.0
+        uses: renovatebot/github-action@1376d90bcd3a4d4e7393ae762eea56ac684aee38 # v48.0.0
         with:
           configurationFile: .github/workflows/renovate-config.js
           token: ${{ steps.app-token.outputs.token }}
@@ -146,7 +146,7 @@ jobs:
           permission-vulnerability-alerts: read # GitHub's security alerts
 
       - name: Self-hosted Renovate
-        uses: renovatebot/github-action@7b402fe76b7bc4273576663a09be2f0f85266e2f # v47.0.0
+        uses: renovatebot/github-action@1376d90bcd3a4d4e7393ae762eea56ac684aee38 # v48.0.0
         with:
           configurationFile: .github/workflows/renovate-config.js
           token: ${{ steps.app-token.outputs.token }}
