@@ -287,7 +287,7 @@ Claude Code sends OpenTelemetry metrics to the OTLP receiver of the cluster's Pr
 users send. The settings are the `OTEL_*` entries of [managed-settings.json](../../system_files/claude-vm/etc/claude-code/managed-settings.json)
 and are the same as `claude-rc`'s in the cluster, except for the endpoint (the pod uses the in-cluster service) and the environment name. What each variable does, the metric names, the
 labels and the retention are described once, in
-[talos-gitops `k8s/apps/claude-system`](https://github.com/cthtrifork/talos-gitops/tree/main/k8s/apps/claude-system#usage-telemetry);
+[talos-gitops `k8s/apps/claude-system`](https://github.com/casperthygesen/talos-gitops/tree/main/k8s/apps/claude-system#usage-telemetry);
 change both places together.
 
 - **Endpoint:** `http://otel.portableinfo.cloud/api/v1/otlp`, port 80: a Cloudflare A record to a private LAN address of the cluster.
@@ -414,7 +414,7 @@ flowchart LR
 
 ## Build a disk image
 
-The container image is public (`ghcr.io/cthtrifork/homeserver-bootc/claude-vm-bootc:latest`), so you can build a disk from it
+The container image is public (`ghcr.io/casperthygesen/homeserver-bootc/claude-vm-bootc:latest`), so you can build a disk from it
 instead of downloading one. CI does the same with `create-vmdk-image.yaml`. The `homeserver` images contain secrets, are never
 published, and have nothing to build for others.
 
@@ -435,12 +435,12 @@ published, and have nothing to build for others.
 
    ```sh
    mkdir output
-   sudo podman pull ghcr.io/cthtrifork/homeserver-bootc/claude-vm-bootc:latest
+   sudo podman pull ghcr.io/casperthygesen/homeserver-bootc/claude-vm-bootc:latest
    sudo podman run --rm -it --privileged --pull=newer --security-opt label=type:unconfined_t \
      -v ./config.toml:/config.toml:ro -v ./output:/output \
      -v /var/lib/containers/storage:/var/lib/containers/storage \
      quay.io/centos-bootc/bootc-image-builder:latest --type qcow2 --rootfs xfs \
-     ghcr.io/cthtrifork/homeserver-bootc/claude-vm-bootc:latest
+     ghcr.io/casperthygesen/homeserver-bootc/claude-vm-bootc:latest
    ```
 
    The disk is `output/qcow2/disk.qcow2`. Other `--type` values: `raw`, `vmdk`, `vhd`.
@@ -451,8 +451,8 @@ published, and have nothing to build for others.
 ## Run it on KubeVirt
 
 `publish-claude-vm-containerdisk.yaml` (manual dispatch, input `tag`) builds a 60 GiB qcow2 from `config-claude-vm.toml` and
-pushes it as a KubeVirt containerDisk to `ghcr.io/cthtrifork/homeserver-bootc/claude-vm-containerdisk:<tag>`. The
-[talos-gitops](https://github.com/cthtrifork/talos-gitops) cluster imports it once into a PVC with CDI (`source: registry`);
+pushes it as a KubeVirt containerDisk to `ghcr.io/casperthygesen/homeserver-bootc/claude-vm-containerdisk:<tag>`. The
+[talos-gitops](https://github.com/casperthygesen/talos-gitops) cluster imports it once into a PVC with CDI (`source: registry`);
 from then on the VM updates itself with `bootc upgrade` like any other, so the containerDisk only needs rebuilding for a new
 VM. The first-boot setup above (GitHub App, signing key, Claude login) is still done by hand over SSH. The package is private
 until you make it public under the repository's Packages settings.

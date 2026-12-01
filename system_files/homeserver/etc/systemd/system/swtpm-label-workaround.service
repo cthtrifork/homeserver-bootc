@@ -1,6 +1,6 @@
 [Unit]
 Description=Workaround: bind-mount a correctly labelled swtpm over /usr/bin/swtpm
-Documentation=https://github.com/cthtrifork/homeserver-bootc/pull/1197
+Documentation=https://github.com/casperthygesen/homeserver-bootc/pull/1197
 # The image ships /usr/bin/swtpm as bin_t instead of swtpm_exec_t, so libvirt cannot start a VM with a TPM. /usr is
 # read-only on the host (restorecon fails), so label a copy under /var and bind-mount it over the original.
 # Remove once `setfiles -n -v` no longer reports /usr/bin/swtpm.
