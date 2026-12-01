@@ -211,6 +211,11 @@ fail rather than going out unsigned. GitHub shows "Verified" only if the commit 
    sudo claude-vm-signing-key    # refreshes ~/.ssh/allowed_signers
    ```
 
+If GitHub shows "Unverified" with reason `unknown_key` although the key is on your account, the commit email resolves to
+a different account: the number in `<id>+<username>@users.noreply.github.com` is the account id, and the username part is
+ignored. Take the id from `gh api users/<username> --jq .id` (for `casperthygesen` it is `73483987`), and note that GitHub
+does not re-check commits that were already pushed.
+
 Commits are attributed to you and the key signs as you, so if it leaks, delete it on GitHub and run `--rotate`.
 
 ## SSH over a free Pinggy tunnel (opt-in)
