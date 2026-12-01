@@ -10,6 +10,11 @@ on:
         description: "Image to build (homeserver|homeserver-gui|claude-vm)"
         required: true
         type: string
+      hosted_runners:
+        description: "Use GitHub-hosted runners for homeserver-gui instead of the private arc-ubuntu runner"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -27,7 +32,7 @@ env:
 jobs:
   build-bootc-image:
     name: Build image ${{ inputs.image }}
-    runs-on: ${{ inputs.image == 'homeserver-gui' && 'arc-ubuntu' || 'ubuntu-latest' }}
+    runs-on: ${{ inputs.image == 'homeserver-gui' && !inputs.hosted_runners && 'arc-ubuntu' || 'ubuntu-latest' }}
     #runs-on: arc-ubuntu
     #runs-on: ubuntu-latest
     continue-on-error: false
@@ -420,7 +425,7 @@ jobs:
 
   run-on-pr:
     name: "Run on PR: ${{ inputs.image }}"
-    runs-on: ${{ inputs.image == 'homeserver-gui' && 'arc-ubuntu' || 'ubuntu-latest' }}
+    runs-on: ${{ inputs.image == 'homeserver-gui' && !inputs.hosted_runners && 'arc-ubuntu' || 'ubuntu-latest' }}
     #runs-on: 'arc-ubuntu'
     needs:
       - build-bootc-image
@@ -575,6 +580,7 @@ jobs:
     uses: ./.github/workflows/e2e-test.yaml
     with:
       image: ${{ inputs.image }}
+      hosted_runners: ${{ inputs.hosted_runners }}
     secrets: inherit
     # the called jobs can only narrow these
     permissions:

@@ -23,6 +23,11 @@ on:
           - homeserver-gui-bootc
           - claude-vm-bootc
         default: homeserver-bootc
+      hosted_runners:
+        description: "Build on GitHub-hosted runners instead of the private arc-ubuntu runner (homeserver-gui only). The hosted disk may be too small for the GUI image."
+        required: false
+        default: false
+        type: boolean
       context:
         description: "Build context (path)"
         type: string
@@ -52,7 +57,7 @@ jobs:
   create-image:
     name: Build ${{ inputs.type }} image
     # Pinned: ubuntu-latest (26.04) breaks osbuild's /dev mount (permission denied)
-    runs-on: ${{ inputs.image_name == 'homeserver-gui-bootc' && 'arc-ubuntu' || 'ubuntu-24.04' }}
+    runs-on: ${{ inputs.image_name == 'homeserver-gui-bootc' && !inputs.hosted_runners && 'arc-ubuntu' || 'ubuntu-24.04' }}
     environment: dev
     timeout-minutes: 90
     permissions:
