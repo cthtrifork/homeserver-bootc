@@ -34,8 +34,8 @@ echo "✅ ENV_LOAD is set to '$ENV_LOAD'. /etc/profile.d/* is working as intende
 
 echo "--- signature policy ---"
 # our OS images must be signed by the key in the image (docs/signing.md); other images are not covered here
-jq -e '.transports.docker["ghcr.io/cthtrifork/homeserver-bootc"][0] | .type == "sigstoreSigned" and .keyPath == "/etc/pki/cosign/cosign.pub" and .signedIdentity.type == "matchRepository"' /etc/containers/policy.json >/dev/null \
-    || { echo "no signature requirement for ghcr.io/cthtrifork/homeserver-bootc in /etc/containers/policy.json"; exit 1; }
+jq -e '.transports.docker["ghcr.io/casperthygesen/homeserver-bootc"][0] | .type == "sigstoreSigned" and .keyPath == "/etc/pki/cosign/cosign.pub" and .signedIdentity.type == "matchRepository"' /etc/containers/policy.json >/dev/null \
+    || { echo "no signature requirement for ghcr.io/casperthygesen/homeserver-bootc in /etc/containers/policy.json"; exit 1; }
 grep -q 'BEGIN PUBLIC KEY' /etc/pki/cosign/cosign.pub
 grep -q 'use-sigstore-attachments: true' /etc/containers/registries.d/ghcr.yaml
 

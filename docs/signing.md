@@ -1,9 +1,9 @@
 # Image signing
 
-The OS images (`ghcr.io/cthtrifork/homeserver-bootc/homeserver-bootc`, `homeserver-gui-bootc` and `claude-vm-bootc`, and the
+The OS images (`ghcr.io/casperthygesen/homeserver-bootc/homeserver-bootc`, `homeserver-gui-bootc` and `claude-vm-bootc`, and the
 `hello` test image) are signed with a cosign key pair when they are built on `main`. The hosts refuse an image of ours that is not
 signed by it. The same scheme signs the images of
-[github-runner-bootc](https://github.com/cthtrifork/github-runner-bootc/blob/main/docs/signing.md); keep the two in step.
+[github-runner-bootc](https://github.com/casperthygesen/github-runner-bootc/blob/main/docs/signing.md); keep the two in step.
 
 Why a key and not keyless signing: the host checks signatures with podman's `policy.json`, and its keyless (Fulcio) rule only
 accepts an email identity. A GitHub Actions certificate names a workflow, not an email, so it cannot be expressed there.
@@ -32,7 +32,7 @@ accepts an email identity. A GitHub Actions certificate names a workflow, not an
 ## Check a signature
 
 ```sh
-cosign verify --key cosign.pub --new-bundle-format=false --insecure-ignore-tlog=true ghcr.io/cthtrifork/homeserver-bootc/homeserver-bootc:latest
+cosign verify --key cosign.pub --new-bundle-format=false --insecure-ignore-tlog=true ghcr.io/casperthygesen/homeserver-bootc/homeserver-bootc:latest
 ```
 
 The build verifies each signature (and the `vuln` attestation) right after signing. `tests/verify-cosign.sh` pulls the signed `hello` image on a booted VM, which enforces the policy, and checks its provenance attestation.
@@ -42,7 +42,7 @@ The build verifies each signature (and the `vuln` attestation) right after signi
 Every image ships `cosign.pub` (`/etc/pki/cosign/cosign.pub`), `/etc/containers/policy.json` (the repository's `policy.json`) and
 `/etc/containers/registries.d/ghcr.yaml` (`use-sigstore-attachments`, so the `.sig` tags are read). The policy requires a
 `sigstoreSigned` signature from that key (`signedIdentity: matchRepository`, which is what cosign signatures can express) for
-everything under `ghcr.io/cthtrifork/homeserver-bootc`, and accepts every other image. `bootc upgrade`, `bootc switch` and `podman pull`
+everything under `ghcr.io/casperthygesen/homeserver-bootc`, and accepts every other image. `bootc upgrade`, `bootc switch` and `podman pull`
 all use it, so an unsigned image of ours, including an older tag from before signing, is refused with "A signature was required, but
 no signature exists". The system tests (`tests/*/system-test.sh`, `tests/claude-vm/guard-tests.sh`) check that the policy, the key and
 the registry config are in the image.

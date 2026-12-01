@@ -32,7 +32,7 @@ flowchart TD
   SDDM, KDE apps, fonts, zen-browser, ghostty, the libvirt/virt-manager stack, NetworkManager with Wi-Fi, PipeWire,
   TLP and Clevis for LUKS. Multimedia codecs come from the `multimedia` group with ffmpeg swapped in.
 - **Extra software** (`build_files/gui/`): VS Code from Microsoft's repo, Zed, yaml-schema-router and the
-  trivy-scanner (`cthtrifork/trivy-dashboard-wail3`), harper-pad (`cthtrifork/harper-pad`) and kglance (`cthtrifork/kglance`)
+  trivy-scanner (`casperthygesen/trivy-dashboard-wail3`), harper-pad (`casperthygesen/harper-pad`) and kglance (`casperthygesen/kglance`)
   RPMs. Versions use `# renovate:` comments. The trivy-scanner and harper-pad RPMs are PGP-signed and checked with
   their release key; the kglance RPM is not signed, so it is checked against the release's `SHA256SUMS`.
 - **KGlance** is a popup with the clock, the date and the battery on `Meta+Alt+G` (change it in System Settings,
