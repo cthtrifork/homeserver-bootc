@@ -55,7 +55,7 @@ docker, kvm and libvirt groups. `bootc-user-setup@caspertdk.service` then runs `
 # ~/.ssh/config
 Host portableinfo.pinggy
   HostName portableinfo.a.pinggy.link
-  User cthtrifork
+  User casperthygesen
   Port 21412
   SetEnv TERM=xterm-256color
 ```
