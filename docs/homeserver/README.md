@@ -124,7 +124,7 @@ podman build \
   --build-arg REGISTRY_USERNAME="caspertdk" \
   --build-arg REGISTRY_URL=ghcr.io \
   --build-arg PINGGY_HOST="test.com" \
-  --build-arg REPOSITORY="https://github.com/cthtrifork/homeserver-bootc" \
+  --build-arg REPOSITORY="https://github.com/casperthygesen/homeserver-bootc" \
   --secret id=registry_token,src=/tmp/REGISTRY_TOKEN \
   --secret id=pinggy_token,src=/tmp/PINGGY_TOKEN \
   --secret id=creds,src=/tmp/creds \
@@ -142,8 +142,8 @@ tests the images already built when the label is added, so adding the label does
 ## Run it on KubeVirt
 
 `publish-homeserver-containerdisk.yaml` (manual dispatch, input `tag`) builds a 100 GiB qcow2 from `config-homeserver.toml` and pushes it as a
-KubeVirt containerDisk to `ghcr.io/cthtrifork/homeserver-bootc/homeserver-containerdisk:<tag>`. The disk holds the baked-in secrets, so keep that
-package private. [talos-gitops](https://github.com/cthtrifork/talos-gitops) imports it once into a PVC with CDI; after that the VM updates itself with `bootc upgrade`.
+KubeVirt containerDisk to `ghcr.io/casperthygesen/homeserver-bootc/homeserver-containerdisk:<tag>`. The disk holds the baked-in secrets, so keep that
+package private. [talos-gitops](https://github.com/casperthygesen/talos-gitops) imports it once into a PVC with CDI; after that the VM updates itself with `bootc upgrade`.
 
 ### Per-deployment config with cloud-init (optional)
 

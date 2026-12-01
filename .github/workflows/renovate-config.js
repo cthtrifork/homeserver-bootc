@@ -3,7 +3,7 @@ module.exports = {
     {
       "hostType": 'docker',
       "matchHost": 'ghcr.io',
-      "username": 'cthtrifork',
+      "username": 'casperthygesen',
       "password": process.env.RENOVATE_GHCR_TOKEN,
     }
   ]
