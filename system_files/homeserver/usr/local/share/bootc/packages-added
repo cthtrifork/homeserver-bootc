@@ -47,6 +47,8 @@ openssl3-libs
 
 qemu-guest-agent
 qemu-kvm
+# libkrun OCI runtime: `podman run --runtime=krun` starts each container as a microVM (agent sandboxes)
+crun-krun
 #libvirt
 #virt-install
 #virt-viewer
