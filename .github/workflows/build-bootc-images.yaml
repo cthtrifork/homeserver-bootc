@@ -9,6 +9,11 @@ on:
         required: false
         default: false
         type: boolean
+      hosted_runners:
+        description: "Build on GitHub-hosted runners instead of the private arc-ubuntu runner (homeserver-gui only). The hosted disk may be too small for the GUI image."
+        required: false
+        default: false
+        type: boolean
       override_image:
         description: "Image to build (overrides change detection)"
         default: auto
@@ -191,6 +196,7 @@ jobs:
     uses: ./.github/workflows/build-bootc-image.yaml
     with:
       image: ${{ matrix.image }}
+      hosted_runners: ${{ inputs.hosted_runners == true }}
     secrets: inherit
     # the called jobs can only narrow these
     permissions:

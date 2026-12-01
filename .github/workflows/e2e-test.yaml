@@ -10,6 +10,11 @@ on:
         description: "Image to test (homeserver|homeserver-gui|claude-vm)"
         required: true
         type: string
+      hosted_runners:
+        description: "Use GitHub-hosted runners for homeserver-gui instead of the private arc-ubuntu runner"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -60,7 +65,7 @@ jobs:
       cancel-in-progress: true
     # homeserver-gui has its own runner due to disksize requirements
     # pinned to 24.04: bootc-image-builder used to fail mounting containers-storage on ubuntu-latest (not re-checked with bootc install)
-    runs-on: ${{ inputs.image == 'homeserver-gui' && 'arc-ubuntu' || 'ubuntu-24.04' }}
+    runs-on: ${{ inputs.image == 'homeserver-gui' && !inputs.hosted_runners && 'arc-ubuntu' || 'ubuntu-24.04' }}
     continue-on-error: false
     # bootc install of a chunkah image hashes and relabels every file on the client (rechunk shipped a ready ostree
     # commit), so it takes minutes on homeserver and longer on the large GUI image
