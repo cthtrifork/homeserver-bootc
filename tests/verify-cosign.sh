@@ -29,5 +29,5 @@ podman pull ${IMAGE_FULL}:latest
 # Provenance attestation (actions/attest) is stored in the registry next to the image
 DIGEST=$(skopeo inspect --format "{{.Digest}}" docker://${IMAGE_FULL}:latest)
 echo "Verifying build provenance attestation for ${IMAGE_FULL}@${DIGEST}"
-gh attestation verify "oci://${IMAGE_FULL}@${DIGEST}" --repo cthtrifork/homeserver-bootc
+gh attestation verify "oci://${IMAGE_FULL}@${DIGEST}" --repo casperthygesen/homeserver-bootc
 echo "Attestation verified"
