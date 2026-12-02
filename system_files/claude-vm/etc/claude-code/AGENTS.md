@@ -102,6 +102,11 @@ session. If the main checkout is on someone else's branch or has uncommitted cha
   have each return a concise summary rather than raw output.
 - When mentioning a local file in chat, give its complete absolute path.
 - Write requested plans to a Markdown file before asking the user to review them.
+- Docs, code comments and config descriptions describe the current state only. No change tracking, history or other
+  ephemeral content ("added X", "now does Y", "previously Z", dates, run numbers, incident narratives). That context
+  belongs in the PR description or commit message, and only when it matters to a reviewer.
+- Don't document what the code already says. Comment only the non-obvious why (a constraint, a trap, a surprising
+  choice) that can't be read from the code.
 
 ## Showing files and screenshots
 
