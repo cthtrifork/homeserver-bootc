@@ -25,7 +25,7 @@ install -o root -g root -m 0755 "$work/iron-proxy/iron-proxy" /usr/libexec/claud
 
 log "Installing mise"
 # Installs the dev tools pinned in claude-vm/mise.toml. The binary itself is checksum-verified here; mise verifies the tools.
-MISE_VERSION=v2026.11.16 # renovate: datasource=github-releases depName=jdx/mise
+MISE_VERSION=v2026.12.0 # renovate: datasource=github-releases depName=jdx/mise
 MISE_BIN="$(tmp_name mise "$MISE_VERSION" bin)"
 base="https://github.com/jdx/mise/releases/download/${MISE_VERSION}"
 download_if_missing "$MISE_BIN" "${base}/mise-${MISE_VERSION}-linux-x64"
