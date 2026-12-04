@@ -5,7 +5,7 @@
 "aqua:google/go-containerregistry" = "0.22.1" # crane
 hadolint = "2.15.1"
 actionlint = "1.7.12"
-shfmt = "3.14.1"
+shfmt = "3.15.0"
 kubectl = "1.37.3"
 helm = "4.3.2"
 kustomize = "5.8.3"
